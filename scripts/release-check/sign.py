@@ -17,7 +17,7 @@ INTEGRITY = "Riq+64bPGAFoLjgnqcslFIb0Rijnm5oCjLCX6xZETWClNPMADmHflCyNwLO7XO3s97U
 RUN = 'require(process.argv[1]).run(process.argv.slice(2),"tauri",err=>{if(err)process.exit(1)})'
 ROOT = Path(__file__).resolve().parent
 VERSIONS = ["0.1.1701", "0.1.1702"]
-ARCHES = ["arm64", "x64"]
+ARCHES = ["x64", "arm64"]  # Deposit FFmpeg corresponding source before comparing the other build.
 
 
 def require(ok, message):
