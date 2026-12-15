@@ -1,0 +1,164 @@
+name: Resume isolated A/B check on macOS 26
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: isolated-release-check
+  cancel-in-progress: false
+env:
+  SOURCE: 773b43ca90c29de0b1235e5cf0e58d2a16e587f8
+  B_DIGEST: e16c19a203caaba5fc6bcc57823084df4d205516b0eb48ebc8c2434bc9ec94e0
+
+jobs:
+  check-baseline:
+    if: github.repository == 'sherlockirene/HateCut-release-check' && github.repository_id == '1498260482' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.event.repository.fork == false && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Require the same public release and already-passing Intel baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/release-check-resume.yml@refs/heads/main"
+          repo="repos/$GITHUB_REPOSITORY"
+          gh api "$repo/actions/jobs/152916937082" | jq -e --arg sha "$SOURCE" '
+            .run_id==49640848258 and .head_sha==$sha and .name=="Public install + upstream VAD x64" and .conclusion=="success"'
+          gh api "$repo/releases/tags/v0.1.1701" | jq -e --arg sha "$SOURCE" '
+            .id==483896313 and .draft==false and .prerelease==false and .target_commitish==$sha
+            and ([.assets[] | select(.name=="HateCut-TEST-0.1.1701-arm64.dmg" and .digest=="sha256:19ac35257ba5b074cb877d29d09ee9c9276ed922ed84fca9e6079e07a9dbbca3")] | length)==1
+            and ([.assets[] | select(.name=="HateCut-TEST-0.1.1701-x64.dmg" and .digest=="sha256:d34347d90f02061dd005fdc8489287c9b86cbbcf47e5406b77522a6655078c5f")] | length)==1'
+
+  discover-arm:
+    needs: check-baseline
+    runs-on: macos-26
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Anonymous native app A launch, update discovery and upstream Silero verification
+        env:
+          EXPECTED_A_SHA256: 19ac35257ba5b074cb877d29d09ee9c9276ed922ed84fca9e6079e07a9dbbca3
+        run: |
+          for attempt in 1 2 3; do
+            if out="$(bash scripts/release-check/accept.sh discover arm64 2>&1)"; then
+              printf '%s\n' "$out"
+              exit 0
+            fi
+            printf '%s\n' "$out"
+            # Allow a fresh scratch install only on transient failure of the real app's
+            # anonymous update request. Missing/invalid signature, bad data, or VAD failures are not retried.
+            if ! printf '%s\n' "$out" | grep -q '"code":"UPDATE_NETWORK"'; then exit 1; fi
+            if [[ "$attempt" != 3 ]]; then sleep $((attempt * 20)); fi
+          done
+          exit 1
+
+  publish-b:
+    needs: discover-arm
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .node-version
+      - name: Retrieve precisely the previously signed B artifact, no signer secret
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          uri="repos/$GITHUB_REPOSITORY/actions/artifacts/16929114654"
+          gh api "$uri" | jq -e --arg sha "$SOURCE" --arg digest "sha256:$B_DIGEST" '
+            .id==16929114654 and .name=="signed-0.1.1702" and .expired==false and .digest==$digest
+            and .size_in_bytes==127664091 and .workflow_run.id==49640848258 and .workflow_run.head_sha==$sha'
+          gh api "$uri/zip" > "$RUNNER_TEMP/exact-b.zip"
+          printf '%s  %s\n' "$B_DIGEST" "$RUNNER_TEMP/exact-b.zip" | sha256sum -c -
+      - name: Recheck declared files, signed arch, version and tamper rejection
+        run: |
+          set -euo pipefail
+          python3 -B - "$RUNNER_TEMP" <<'PY'
+          import json,os,shutil,sys,zipfile
+          from pathlib import Path
+          root=Path(sys.argv[1]); out=root/"verified-b"; out.mkdir()
+          names={"ffmpeg-8.1.4.tar.xz","build-media-mac.sh"}
+          for arch in ("arm64","x64"):
+              names.update((f"build-{arch}.json",f"HateCut-TEST-0.1.1702-{arch}.dmg",f"podcast-update-0.1.1702-{arch}.zip"))
+          def extract(z, expected, destination):
+              assert set(z.namelist())==set(expected) and len(z.namelist())==len(expected)
+              for source, target in expected.items():
+                  entry=z.getinfo(source)
+                  assert 0<entry.file_size<=256*1024**2 and not entry.is_dir()
+                  with z.open(entry) as inp, (destination/target).open("xb") as sink:
+                      shutil.copyfileobj(inp,sink)
+          with zipfile.ZipFile(root/"exact-b.zip") as z:
+              extract(z,{name:name for name in names},out)
+          for arch in ("arm64","x64"):
+              meta=json.loads((out/f"build-{arch}.json").read_text())
+              assert meta["sourceSha"]==os.environ["SOURCE"] and meta["version"]=="0.1.1702" and meta["arch"]==arch
+              assert meta["releaseCheck"]==True and meta["identifier"]=="com.hatecut.releasecheck"
+              assert meta["dmg"]==f"HateCut-TEST-0.1.1702-{arch}.dmg"
+              payload=f"{arch}.app.tar.gz"
+              with zipfile.ZipFile(out/f"podcast-update-0.1.1702-{arch}.zip") as z:
+                  extract(z,{f"update-{arch}/{name}":name for name in (payload,payload+".sig")},root)
+          PY
+          for arch in arm64 x64; do
+            node scripts/release-check/verify-update.mjs 0.1.1702 "$arch" "$RUNNER_TEMP/$arch.app.tar.gz" "$RUNNER_TEMP/$arch.app.tar.gz.sig"
+            (
+              cd "$RUNNER_TEMP/verified-b"
+              manifest="build-$arch.json"
+              sha="$(jq -er '.sha256|select(test("^[0-9a-f]{64}$"))' "$manifest")"
+              printf '%s  %s\n' "$sha" "HateCut-TEST-0.1.1702-$arch.dmg" | sha256sum -c -
+            )
+          done
+      - name: Publish test B exactly once, original A remains untouched
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v0.1.1702 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Refusing to overwrite B" >&2
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/verified-b"
+          sha256sum -- * > SHA256SUMS
+          gh release create v0.1.1702 --repo "$GITHUB_REPOSITORY" --target "$SOURCE" --latest=false \
+            --title "TEST ONLY: isolated x64 + arm64 release 0.1.1702" \
+            --notes 'Verification fixture, not the HateCut release. macOS ad-hoc signatures only, not notarized. Uses its own app ID, updater trust and data store. No complete speech-model bundle. FFmpeg 8.1.4 source and build recipe accompany the binaries.' -- *
+
+  update-to-b:
+    name: App updates A to B ${{ matrix.arch }}
+    needs: publish-b
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-26
+            a_sha: 19ac35257ba5b074cb877d29d09ee9c9276ed922ed84fca9e6079e07a9dbbca3
+          - arch: x64
+            runner: macos-15-intel
+            a_sha: d34347d90f02061dd005fdc8489287c9b86cbbcf47e5406b77522a6655078c5f
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Download A publicly; real app verifies, installs and restarts with its project
+        env:
+          ARCH: ${{ matrix.arch }}
+          EXPECTED_A_SHA256: ${{ matrix.a_sha }}
+        run: bash scripts/release-check/accept.sh update "$ARCH"

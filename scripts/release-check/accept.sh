@@ -37,6 +37,7 @@ download "$base/build-$arch.json" "$scratch/manifest.json"
 download "$base/$file" "$scratch/$file"
 sha="$(jq -er --arg version "$from" --arg arch "$arch" --arg file "$file" \
   'select(.version==$version and .arch==$arch and .identifier=="com.hatecut.releasecheck" and .signing=="ad-hoc" and .dmg==$file) | .sha256 | select(test("^[a-f0-9]{64}$"))' "$scratch/manifest.json")"
+[[ -z "${EXPECTED_A_SHA256:-}" || "$sha" == "$EXPECTED_A_SHA256" ]]
 printf '%s  %s\n' "$sha" "$scratch/$file" | shasum -a 256 -c - >/dev/null
 hdiutil verify "$scratch/$file" >/dev/null
 hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$scratch/$file" >/dev/null
