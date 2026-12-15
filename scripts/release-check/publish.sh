@@ -14,7 +14,7 @@ publish() {
     echo "Refusing to overwrite existing $tag" >&2
     return 1
   fi
-  gh release create "$tag" "$@" --repo "$repo" --target "$GITHUB_SHA" --latest=false
+  gh release create "$tag" --repo "$repo" --target "$GITHUB_SHA" --latest=false "$@"
 }
 if [[ "$version" == 0.1.1701 ]]; then
   model_tmp="$(mktemp -d)"
