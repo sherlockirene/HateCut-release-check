@@ -1,0 +1,21 @@
+.editor-review-tabs { display: flex; flex-direction: column; height: 100%; background: var(--surface-panel); }
+.trace-detail button {
+  background: transparent; border: 0; color: var(--text-primary); border-radius: 6px; padding: 5px 8px; font-size: 12px;
+}
+.trace-detail button:hover:enabled { background: var(--surface-hover); }
+.trace-tab-content { flex: 1; min-height: 0; }
+.trace-list-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.trace-list-header select { margin-inline-start: 6px; color: var(--text-primary); background: var(--surface-control); border: 1px solid var(--border-subtle); border-radius: 6px; font: inherit; }
+.trace-list .trace-entry { text-align: start; }
+.trace-entry .trace-reason, .trace-excerpt, .trace-detail summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.trace-excerpt { color: var(--text-muted); }
+.trace-detail { font-size: 13px; overflow: auto; }
+.trace-detail-heading, .trace-detail footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.trace-detail-heading nav { display: inline-flex; }
+.trace-detail-heading nav button { display: inline-flex; }
+.trace-detail p { margin: 6px 0; overflow-wrap: anywhere; }
+.trace-detail .trace-context { color: var(--text-muted); font-size: 12px; }
+.trace-detail details { margin-block: 8px; color: var(--text-muted); }
+.trace-detail details[open] p { max-height: 7rem; overflow: auto; }
+.trace-detail footer { justify-content: flex-end; padding-top: 6px; border-block-start: 1px solid var(--border-subtle); }
+.trace-detail .trace-restore { background: var(--review-card-selected); }

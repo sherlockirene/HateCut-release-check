@@ -1,0 +1,65 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "HateCut",
+  "version": "../package.json",
+  "identifier": "com.podcasteditor.desktop",
+  "build": {
+    "beforeDevCommand": "pnpm run dev:web",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "pnpm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "HateCut",
+        "dragDropEnabled": true,
+        "width": 960,
+        "height": 660,
+        "minWidth": 480,
+        "minHeight": 360
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self'; style-src-attr 'unsafe-inline'; media-src 'self' blob:; img-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "resources": {
+      "resources/intro-demo/recording.flac": "intro-demo/recording.flac",
+      "resources/intro-demo/timing.json": "intro-demo/timing.json",
+      "resources/intro-demo/NOTICE.md": "intro-demo/NOTICE.md"
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": [
+          "podedit"
+        ],
+        "name": "HateCut项目",
+        "role": "Editor",
+        "rank": "Owner",
+        "exportedType": {
+          "identifier": "com.podcasteditor.desktop.project",
+          "conformsTo": [
+            "public.database"
+          ]
+        }
+      }
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEJFMEU0MkFEODJBM0VFNTkKUldSWjdxT0NyVUlPdnJtSkF3Q2UrMEQ0SzB6VitCdHo4VXFtYzJWb0d5emhuRkJac1Q3L1U4TDAK",
+      "requireSignedVersion": true
+    }
+  }
+}

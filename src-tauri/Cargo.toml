@@ -1,0 +1,76 @@
+[package]
+name = "podcast-desktop"
+default-run = "podcast-desktop"
+version = "0.1.17"
+description = "Local podcast editor"
+edition = "2024"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "podcast_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+speech-perf-preview = []
+intel-artifact-preview = []
+# Explicit support builds only. Neither is enabled by desktop performance capture.
+startup-diagnostics = ["dep:wry", "dep:tracing"]
+editor-test-timing = []
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+cpal = "0.18"
+rtrb = "0.4"
+rubato = "0.16"
+rusqlite = { version = "0.39", features = ["bundled", "backup"] }
+tauri-plugin-single-instance = "2.5.5"
+tempfile = "3.27.0"
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-fs = "2.8.0"
+similar = "3.2.1"
+subtp = "0.2.0"
+tauri-plugin-clipboard-manager = "2.5.0"
+flate2 = "1.1.11"
+semver = "1"
+base64 = "0.23"
+minisign-verify = "0.3"
+tauri-plugin-updater = { version = "2.14.1", default-features = false, features = ["native-tls", "zip"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+# Only WK's two existing custom-protocol span sites, not Tauri/IPC tracing.
+wry = { optional = true, version = "=0.58.2", default-features = false, features = ["tracing"] }
+tracing = { optional = true, version = "0.1", default-features = false, features = ["std"] }
+# Pin cleanup to the checked directory descriptor, never a redirected parent.
+rustix = { version = "1", features = ["fs"] }
+# Use Wry's existing bindings; its all-data reset would also delete site storage.
+block2 = "0.6"
+objc2 = "0.6"
+objc2-foundation = { version = "0.3.2", default-features = false, features = [
+    "std", "NSArray", "NSBundle", "NSDate", "NSError", "NSFileManager", "NSPathUtilities", "NSProcessInfo", "NSSet", "NSString", "NSURL",
+] }
+objc2-web-kit = { version = "0.3.2", default-features = false, features = [
+    "std", "block2", "objc2-app-kit", "WKWebView", "WKWebViewConfiguration",
+    "WKWebsiteDataRecord", "WKWebsiteDataStore",
+] }
+
+# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
+
+[dev-dependencies]
+tauri = { version = "2", features = ["test"] }

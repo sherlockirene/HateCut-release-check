@@ -1,0 +1,10 @@
+.trace-story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 285px); min-height: 520px; color: var(--text-primary); background: var(--surface-document); }
+.trace-story-host { position: relative; }
+.trace-story-document { max-width: 640px; margin-inline: auto; padding: 34px 26px; line-height: 2; }
+.trace-story-document p { margin-block: 15px; }
+.trace-story-document button { margin-inline: 4px; border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--text-primary); background: var(--surface-control); font-size: 12px; }
+
+@media (max-width: 500px) {
+  .trace-story { grid-template-columns: minmax(0, 1fr); }
+  .trace-story-host { min-height: 380px; }
+}

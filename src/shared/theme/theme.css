@@ -1,0 +1,131 @@
+@import "@radix-ui/colors/gray.css";
+@import "@radix-ui/colors/indigo.css";
+@import "@radix-ui/colors/indigo-dark.css";
+@import "@radix-ui/colors/slate.css";
+@import "@radix-ui/colors/slate-dark.css";
+@import "@radix-ui/colors/teal.css";
+@import "@radix-ui/colors/teal-dark.css";
+@import "@radix-ui/colors/teal-alpha.css";
+@import "@radix-ui/colors/teal-dark-alpha.css";
+@import "@radix-ui/colors/amber.css";
+@import "@radix-ui/colors/amber-dark.css";
+@import "@radix-ui/colors/ruby.css";
+@import "@radix-ui/colors/ruby-dark.css";
+@import "@radix-ui/colors/green.css";
+@import "@radix-ui/colors/green-dark.css";
+@import "@radix-ui/colors/black-alpha.css";
+
+:root {
+  color-scheme: light;
+  --surface-document: var(--slate-1);
+  --surface-panel: var(--slate-3);
+  --surface-overlay: var(--slate-1);
+  --surface-hover: var(--slate-4);
+  --surface-control: var(--slate-2);
+  --surface-timeline: var(--surface-panel);
+  --timeline-glass: color-mix(in srgb, var(--surface-control) 83%, transparent);
+  --timeline-glass-highlight: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  --timeline-grid: var(--border-subtle);
+  --asset-expanded: var(--surface-hover);
+  --text-primary: var(--slate-12);
+  --text-muted: var(--slate-11);
+  --border-subtle: var(--slate-6);
+  --border-control: var(--slate-8);
+  --shadow: var(--black-a4);
+  --scrim: var(--black-a8);
+  --confirmation-scrim: var(--black-a3);
+  --confirmation-glass: color-mix(in srgb, var(--surface-overlay) 62%, transparent);
+  --confirmation-highlight: var(--gray-1);
+  --confirmation-shadow: var(--black-a5);
+  --confirmation-danger-hover: var(--ruby-4);
+
+  --accent-text: color-mix(in srgb, var(--teal-11) 80%, var(--teal-12));
+  --accent-fill: var(--accent-text);
+  --accent-fill-hover: var(--teal-12);
+  --accent-contrast: var(--teal-1);
+  --accent-soft: var(--teal-3);
+  --selection-fill: var(--teal-a4);
+  --selection-emphasis: var(--teal-a6);
+  --focus-ring: var(--teal-10);
+  --risk-fill: var(--amber-3);
+  --risk-edge: var(--amber-9);
+  --risk-text: color-mix(in srgb, var(--amber-11) 75%, var(--amber-12));
+  --error-fill: var(--ruby-3);
+  --error-edge: var(--ruby-10);
+  --error-text: var(--ruby-11);
+  --ready-edge: var(--green-10);
+
+  --review-card: var(--gray-1);
+  --review-card-hover: var(--gray-2);
+  --review-card-selected: var(--gray-4);
+  --review-tag: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  --spoken-cue: color-mix(in srgb, var(--indigo-11) 60%, var(--text-primary));
+  --spoken-ink: var(--indigo-11);
+  --spoken-indicator: var(--indigo-10);
+  --playhead: var(--accent-text);
+  --mark-edge: var(--teal-9);
+  --waveform-signal: var(--slate-10);
+  --waveform-signal-main: var(--teal-10);
+  --waveform-signal-source: color-mix(in srgb, var(--waveform-signal) 73%, var(--surface-timeline));
+  --clip-surface-main: color-mix(in srgb, var(--teal-3) 58%, var(--surface-control));
+  --clip-edge-main: var(--slate-7);
+  --control-selected: var(--review-card-selected);
+}
+
+:root:not(.dark) {
+  --surface-document: var(--gray-1);
+  --surface-panel: var(--surface-document);
+  --surface-overlay: var(--gray-1);
+  --surface-hover: var(--gray-4);
+  --surface-control: var(--gray-2);
+  --surface-timeline: var(--surface-document);
+  --timeline-grid: transparent;
+  --asset-expanded: transparent;
+  --text-primary: var(--gray-12);
+  --text-muted: var(--gray-11);
+  --border-subtle: var(--gray-4);
+  --border-control: var(--gray-8);
+  --control-selected: var(--gray-3);
+  --selection-emphasis: var(--teal-a5);
+  --waveform-signal: var(--gray-9);
+  --waveform-signal-main: color-mix(in srgb, var(--teal-11) 55%, var(--gray-11));
+  --timeline-glass-highlight: var(--surface-overlay);
+  --clip-surface-main: color-mix(in srgb, var(--teal-3) 35%, var(--surface-timeline));
+  --clip-edge-main: var(--border-subtle);
+}
+
+:root.dark {
+  --review-card: var(--slate-4);
+  --review-card-hover: var(--slate-5);
+  --review-card-selected: var(--slate-6);
+  color-scheme: dark;
+  --confirmation-scrim: var(--black-a5);
+  --confirmation-glass: color-mix(in srgb, var(--surface-hover) 65%, transparent);
+  --confirmation-highlight: var(--slate-6);
+  --confirmation-shadow: var(--black-a8);
+  --accent-text: color-mix(in srgb, var(--teal-11) 62%, var(--slate-12));
+  --risk-text: var(--amber-11);
+  --waveform-signal-main: color-mix(in srgb, var(--teal-10) 72%, var(--slate-10));
+}
+
+.appearance-control {
+  padding: 4px;
+  border: 1px solid var(--border-control);
+  border-radius: 5px;
+  background: var(--surface-control);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+}
+
+.sidebar-tabs { display: flex; gap: 4px; padding: 8px 10px; border-block-end: 1px solid var(--border-subtle); }
+.sidebar-tabs > button {
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  color: var(--text-primary);
+  padding: 5px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.sidebar-tabs > button:hover, .sidebar-tabs > button[data-state="active"] { background: var(--surface-hover); }

@@ -1,0 +1,312 @@
+@property --agent-preview-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 152deg;
+}
+
+@property --agent-preview-pulse-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 164deg;
+}
+
+.cli-activity-surface {
+  --agent-preview-edge: color-mix(in srgb, var(--indigo-8) 41%, transparent);
+  --agent-preview-mint: var(--teal-10);
+  --agent-preview-blue: var(--indigo-9);
+  --agent-preview-glint: color-mix(in srgb, var(--teal-10) 79%, var(--indigo-9));
+  --agent-preview-glass: color-mix(in srgb, var(--surface-overlay) 93%, transparent);
+  --agent-preview-radius: 15px;
+}
+
+.agent-preview {
+  display: grid;
+  grid-template-rows: minmax(360px, 1fr) auto;
+  gap: 8px;
+  height: 100dvh;
+  min-height: 460px;
+  padding: 12px 12px 6px;
+  background: var(--surface-hover);
+}
+
+.dark .cli-activity-surface {
+  --agent-preview-edge: color-mix(in srgb, var(--indigo-8) 49%, transparent);
+  --agent-preview-mint: var(--teal-11);
+  --agent-preview-blue: var(--indigo-10);
+  --agent-preview-glint: color-mix(in srgb, var(--teal-11) 54%, var(--text-primary));
+  --agent-preview-glass: color-mix(in srgb, var(--surface-hover) 82%, transparent);
+}
+
+.cli-activity-workspace {
+  position: relative;
+}
+
+.agent-preview-window {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--agent-preview-radius);
+  box-shadow: 0 0 0 1px var(--border-control), 0 9px 28px var(--shadow);
+}
+
+.agent-preview-window > .editing-workspace {
+  min-height: 0;
+  height: 100%;
+}
+
+.agent-preview-halo {
+  --agent-preview-film: conic-gradient(
+    from var(--agent-preview-angle),
+    var(--agent-preview-edge) 0deg,
+    var(--agent-preview-blue) 21deg,
+    var(--agent-preview-glint) 39deg,
+    var(--agent-preview-mint) 62deg,
+    var(--agent-preview-edge) 106deg 196deg,
+    var(--agent-preview-blue) 225deg,
+    var(--agent-preview-mint) 259deg,
+    var(--agent-preview-edge) 300deg
+  );
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--agent-preview-radius);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.agent-preview-halo[data-active="true"] { opacity: 1; }
+
+.agent-preview-rim,
+.agent-preview-bloom i,
+.agent-preview-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  mask: linear-gradient(currentColor 0 0) content-box, linear-gradient(currentColor 0 0);
+  mask-composite: exclude;
+}
+
+.agent-preview-rim {
+  padding: 1.5px;
+  background: var(--agent-preview-film);
+}
+
+.agent-preview-bloom {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  filter: blur(13px);
+  opacity: .59;
+}
+
+.agent-preview-bloom i {
+  padding: 17px;
+  background: var(--agent-preview-film);
+}
+
+.agent-preview-pulse {
+  padding: 6px;
+  background: conic-gradient(
+    from var(--agent-preview-pulse-angle),
+    transparent,
+    var(--agent-preview-blue) 18deg,
+    var(--agent-preview-mint) 38deg,
+    var(--agent-preview-glint) 49deg,
+    transparent 70deg 360deg
+  );
+  filter: blur(1.4px);
+  opacity: 0;
+}
+
+@keyframes agent-preview-orbit {
+  to { --agent-preview-angle: 512deg; }
+}
+
+@keyframes agent-preview-breathe {
+  0%, 100% { opacity: .41; }
+  48% { opacity: .93; }
+}
+
+@keyframes agent-preview-ignite {
+  0% { --agent-preview-pulse-angle: 128deg; opacity: 0; }
+  32% { opacity: .96; }
+  100% { --agent-preview-pulse-angle: 217deg; opacity: 0; }
+}
+
+@keyframes agent-preview-release {
+  0% { --agent-preview-pulse-angle: 110deg; opacity: 0; }
+  24% { opacity: .78; }
+  100% { --agent-preview-pulse-angle: 149deg; opacity: 0; }
+}
+
+.agent-preview-message {
+  position: absolute;
+  z-index: 10;
+  inset-inline-start: 50%;
+  bottom: 35px;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.agent-preview-receipt {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 13px 8px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--agent-preview-glass);
+  backdrop-filter: blur(20px) saturate(1.12);
+  box-shadow: inset 0 1px var(--timeline-glass-highlight), 0 7px 26px var(--shadow);
+}
+
+@keyframes agent-preview-arrive {
+  from { opacity: 0; transform: translateY(7px) scale(.95); }
+}
+
+.agent-preview-icon {
+  display: grid;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent-soft) 80%, var(--surface-hover));
+}
+
+.agent-preview-copy {
+  display: grid;
+  gap: 2px;
+  line-height: 1.2;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.agent-preview-copy strong { font-weight: 690; }
+.agent-preview-copy code, .agent-preview-copy small { color: var(--text-muted); font-size: 11px; }
+.agent-preview-copy code { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+.agent-preview-meter {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 14px;
+  margin-inline-start: 2px;
+  color: var(--accent-text);
+}
+
+.agent-preview-meter i {
+  width: 2px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleY(.48);
+}
+
+.agent-preview-meter i:nth-child(2) { transform: scaleY(.86); }
+.agent-preview-meter i:nth-child(3) { transform: scaleY(.62); }
+
+.agent-preview-message[data-phase="failed"] .agent-preview-receipt { padding-inline-end: 38px; }
+.agent-preview-message[data-phase="failed"] .agent-preview-icon { color: var(--error-text); background: var(--error-fill); }
+
+.agent-preview-message > button {
+  position: absolute;
+  inset-inline-end: 8px;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  pointer-events: auto;
+}
+
+@keyframes agent-preview-result {
+  73% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(5px) scale(.97); }
+}
+
+@keyframes agent-preview-command {
+  from { opacity: .56; transform: translateY(3px); }
+}
+
+@keyframes agent-preview-meter {
+  0%, 100% { transform: scaleY(.32); }
+  40% { transform: scaleY(.94); }
+  65% { transform: scaleY(.54); }
+}
+
+.agent-preview-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.agent-preview-steps {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--surface-control);
+}
+
+.agent-preview-controls button {
+  min-height: 30px;
+  padding: 4px 9px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--text-primary);
+  background: transparent;
+  font-size: 12px;
+}
+.agent-preview-controls button:disabled { opacity: .48; }
+.agent-preview-controls button:hover:enabled, .agent-preview-message > button:hover { background: var(--surface-hover); }
+.agent-preview-controls button[aria-pressed="true"], .agent-preview-controls button.agent-preview-play {
+  color: var(--text-primary);
+  background: var(--control-selected);
+}
+.cli-activity-surface :is(.agent-preview-controls, .agent-preview-message) button:focus-visible {
+  outline: 2px solid var(--text-muted);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .agent-preview-halo {
+    transition: opacity 620ms cubic-bezier(.4, 0, .53, 1);
+    animation: agent-preview-orbit 32s linear infinite paused;
+  }
+
+  .agent-preview-halo[data-active="true"] {
+    transition-duration: 320ms;
+    animation-play-state: running;
+  }
+
+  .agent-preview-bloom { animation: agent-preview-breathe 4.6s ease-in-out infinite paused; }
+  .agent-preview-halo[data-active="true"] .agent-preview-bloom { animation-play-state: running; }
+  .agent-preview-halo[data-active="true"] .agent-preview-pulse {
+    animation: agent-preview-ignite 820ms cubic-bezier(.18, .58, .32, 1) both;
+  }
+  .agent-preview-halo[data-active="false"]:is([data-phase="complete"], [data-phase="stopped"]) .agent-preview-pulse {
+    animation: agent-preview-release 620ms ease-out both;
+  }
+
+  .agent-preview-receipt { animation: agent-preview-arrive 350ms cubic-bezier(.2, .75, .3, 1) both; }
+  .agent-preview-copy { animation: agent-preview-command 180ms ease-out both; }
+  .agent-preview-message[data-active="false"]:is([data-phase="complete"], [data-phase="stopped"]) .agent-preview-receipt {
+    animation: agent-preview-result 1100ms ease both;
+  }
+
+  .agent-preview-meter i { animation: agent-preview-meter 1.3s ease-in-out infinite; }
+  .agent-preview-meter i:nth-child(2) { animation-delay: -.49s; }
+  .agent-preview-meter i:nth-child(3) { animation-delay: -.87s; }
+}

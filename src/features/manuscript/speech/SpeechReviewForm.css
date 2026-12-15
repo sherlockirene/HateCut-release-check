@@ -1,0 +1,82 @@
+.speech-review-host { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.speech-review-host:empty { display: none; }
+.speech-review-popover {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  width: min(360px, calc(100% - 16px));
+  max-height: calc(100% - 16px);
+  pointer-events: auto;
+  padding: 10px;
+  background: var(--surface-panel);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 19px;
+  box-shadow: 0 12px 34px var(--shadow), 0 2px 6px var(--shadow);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .speech-review-popover {
+    background: color-mix(in srgb, var(--surface-panel) 84%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(1.2);
+    backdrop-filter: blur(24px) saturate(1.2);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .speech-review-popover { background: var(--surface-panel); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+.speech-review-popover:focus { outline: none; }
+.speech-review-card { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.speech-review-heading, .speech-review-footer { display: flex; flex: none; align-items: center; gap: 8px; }
+.speech-review-heading { padding: 2px 4px 10px 8px; cursor: grab; touch-action: none; user-select: none; }
+.speech-review-heading:active { cursor: grabbing; }
+.speech-review-heading h4 { margin: 0; font-size: 14px; font-weight: 600; }
+.speech-review-heading nav { margin-inline-start: auto; display: flex; border-radius: 20px; background: var(--review-tag); }
+.speech-review-body { overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
+.speech-review-body > p { margin: 6px 8px; color: var(--text-muted); }
+.speech-review-body > [role="alert"] { color: var(--error-text); }
+.speech-review-card fieldset { display: grid; gap: 3px; min-width: 0; padding: 0; margin: 0; border: 0; }
+.speech-review-option { border-radius: 11px; min-width: 0; }
+.speech-review-option:hover { background: var(--review-tag); }
+.speech-review-option:has(input:checked) { background: var(--review-card-selected); }
+.speech-review-option label { display: block; position: relative; padding: 8px 11px; cursor: pointer; }
+.speech-review-option input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); margin: 0; }
+.speech-review-caption { display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 12px; font-weight: 500; }
+.speech-review-check { margin-inline-start: auto; color: var(--text-primary); }
+.speech-review-text { display: block; margin-top: 3px; font-size: 13px; font-weight: 400; line-height: 1.6; white-space: pre-wrap; }
+.speech-review-option textarea {
+  display: block;
+  width: calc(100% - 16px);
+  margin: 0 8px 8px;
+  border: 1px solid var(--border-control);
+  border-radius: 7px;
+  padding: 6px 8px;
+  font: inherit;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background: var(--surface-overlay);
+  resize: vertical;
+}
+.speech-review-footer { justify-content: flex-end; flex-wrap: wrap; padding: 9px 3px 2px; }
+.speech-review-card button {
+  padding: 5px 14px;
+  background: var(--review-tag);
+  color: var(--text-primary);
+  border: 0;
+  border-radius: 20px;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.speech-review-card button:disabled { opacity: .4; cursor: default; }
+.speech-review-card button:hover:not(:disabled) { background: var(--review-card-selected); }
+.speech-review-card .speech-review-icon { display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; }
+.speech-review-heading nav .speech-review-icon { width: 30px; background: transparent; }
+.speech-review-card .speech-review-confirm { min-width: 68px; background: var(--accent-fill); color: var(--accent-contrast); font-weight: 600; }
+.speech-review-card .speech-review-confirm:hover:not(:disabled) { background: var(--accent-fill-hover); }
+.speech-review-card button:focus-visible, .speech-review-option:has(input:focus-visible), .speech-review-option textarea:focus-visible {
+  outline: 2px solid var(--text-muted);
+  outline-offset: -2px;
+}

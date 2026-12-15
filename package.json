@@ -1,0 +1,63 @@
+{
+  "name": "podcast-desktop",
+  "private": true,
+  "version": "0.1.17",
+  "type": "module",
+  "scripts": {
+    "product:name": "bash scripts/with-source-tools.sh node node scripts/product-name.mjs",
+    "product:icon": "bash scripts/with-source-tools.sh node node scripts/product-icon.mjs",
+    "dev": "bash scripts/with-source-tools.sh desktop node scripts/dev.mjs",
+    "dev:web": "bash scripts/with-source-tools.sh node vite",
+    "live:demo": "bash scripts/with-source-tools.sh desktop node scripts/live-demo.mjs",
+    "build": "bash scripts/with-source-tools.sh node bash -c 'pnpm lint:styles && tsc && vite build \"$@\"' --",
+    "clean:rust": "bash scripts/with-source-tools.sh rust cargo clean --manifest-path src-tauri/Cargo.toml --target-dir src-tauri/target",
+    "preview": "bash scripts/with-source-tools.sh node vite preview",
+    "tauri": "bash scripts/with-source-tools.sh desktop tauri",
+    "test": "bash scripts/with-source-tools.sh node vitest run",
+    "release:mac": "bash scripts/with-source-tools.sh desktop node scripts/release-mac.mjs",
+    "bundle:mac": "bash scripts/with-source-tools.sh desktop env CI=true LC_ALL=en_US.UTF-8 tauri build --bundles app,dmg",
+    "storybook": "bash scripts/with-source-tools.sh node storybook dev -p 6006 --host localhost --disable-telemetry",
+    "build-storybook": "bash scripts/with-source-tools.sh node storybook build",
+    "lint:styles": "bash scripts/with-source-tools.sh node stylelint \"src/**/*.css\"",
+    "release:preview": "bash scripts/with-source-tools.sh node node scripts/publish-oss.mjs",
+    "release:upload": "bash scripts/with-source-tools.sh node node scripts/publish-oss.mjs --upload",
+    "release:publish": "bash scripts/with-source-tools.sh desktop bash -c 'pnpm release:mac && pnpm release:upload \"$@\"' --"
+  },
+  "dependencies": {
+    "@radix-ui/colors": "^3.0.0",
+    "@radix-ui/react-alert-dialog": "^1.2.4",
+    "@radix-ui/react-tabs": "^1.2.2",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tiptap/core": "^3.35.1",
+    "@tiptap/extension-drag-handle-react": "^3.35.1",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/react": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
+    "lucide-react": "^1.88.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-resizable-panels": "^4.27.1",
+    "wavesurfer.js": "^8.1.1"
+  },
+  "devDependencies": {
+    "@storybook/addon-themes": "11.0.2",
+    "@storybook/react-vite": "^11.0.2",
+    "@tauri-apps/cli": "^2",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^6.0.2",
+    "ali-oss": "^6.23.0",
+    "fake-indexeddb": "^6.2.9",
+    "semver": "^7.8.6",
+    "storybook": "^11.0.2",
+    "stylelint": "^18.2.0",
+    "typescript": "~6.0.3",
+    "vite": "^8.0.16",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "packageManager": "pnpm@10.29.2"
+}

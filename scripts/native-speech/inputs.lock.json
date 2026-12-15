@@ -1,0 +1,71 @@
+{
+  "architectures": {
+    "x86_64": {
+      "cpu": "x86_64",
+      "minTarget": "11.0",
+      "sherpa": "2.0.4",
+      "ort": "1.28.2",
+      "ortDependency": "@rpath/libonnxruntime.dylib",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-v2.0.4-osx-x64-shared.tar.bz2",
+      "sha256": "c4b5c47486516affccd26200e14dd0c4553fee1e8239bce901dac4e9948d7bf5",
+      "headerSha256": "584fab7e0a2e5efc2655fcf181f5949bf2fb506fbec0994c042cdf57b3ed277b"
+    },
+    "aarch64": {
+      "cpu": "arm64",
+      "minTarget": "14.0",
+      "sherpa": "1.13.4",
+      "ort": "1.24.4",
+      "ortDependency": "@rpath/libonnxruntime.1.24.4.dylib",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.4/sherpa-onnx-v1.13.4-onnxruntime-1.24.4-osx-arm64-shared.tar.bz2",
+      "sha256": "cb4198f8dee474d16e3ff98a4cd2448e3a9a10195a4809e13b738934beab4aad",
+      "headerSha256": "587e1039cc4ee242169494f3c0ba5baecc22482341168d88d57db965e1e77fa9"
+    }
+  },
+  "ortHeader": {
+    "url": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.18.0/include/onnxruntime/core/session/onnxruntime_c_api.h",
+    "sha256": "1e12ca259f96f6311bc7a4f66d8c61a7c158eeb1c341dd39be9dd1ebf1ef5b75"
+  },
+  "vad": {
+    "url": "https://raw.githubusercontent.com/SYSTRAN/faster-whisper/v1.2.1/faster_whisper/assets/silero_vad_v6.onnx",
+    "sha256": "4cbf549b8326f60f80f2536d9eefeb450a9abe83365a098031c89719f1be17d2"
+  },
+  "onHold": {
+    "sensevoice": {
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2",
+      "sha256": "7d1efa2138a65b0b488df37f8b89e3d91a60676e416f515b952358d83dfd347e",
+      "reason": "Converted weight license and revision unresolved"
+    },
+    "align": {
+      "url": "https://huggingface.co/funasr/fa-zh/resolve/d7701644d6e336f093501241beca010519c0986f/model.pt",
+      "sha256": "f34ede558af831fb504206b25f1c2f27ca2f77753c26c4dd38d03323153b6f73",
+      "reason": "Origin verified. Hold public distribution pending review of intended use and model license terms.",
+      "model": "FunASR fa-zh",
+      "author": "Alibaba Group",
+      "licenseReviewed": {
+        "name": "FunASR Model Open Source License Agreement 1.1",
+        "url": "https://raw.githubusercontent.com/modelscope/FunASR/58830eca4012644aac0c3218c3ccc7d98f003fda/MODEL_LICENSE",
+        "sha256": "7dba975a2069691db4992b0592d70828b330d2f8a30a71450f4e152a554e84f8"
+      },
+      "existingExport": {
+        "converter": "scripts/native-speech/export.py",
+        "converterSha256": "440b78485e7a15071d2f728f2dbe1113c23bad7f591af21d8b6fcf4d0b4991b4",
+        "opset": 17,
+        "manifestEntry": {
+          "name": "align.onnx",
+          "size": 158726621,
+          "packed": 146292493,
+          "sha256": "33c708d520233bb1eae13e4e2cc2f51857642180c0b2fd56d7774f093a80e644"
+        },
+        "archive": {
+          "name": "speech-align.onnx.gz",
+          "sha256": "2908a82f2662f7b4c947a382dbf526ccb33f1d7976b7452111bdc83d7602c4e6"
+        }
+      }
+    },
+    "punctuate": {
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/punctuation-models/sherpa-onnx-punct-ct-transformer-zh-en-vocab272727-2024-04-12-int8.tar.bz2",
+      "sha256": "c0d5aa5f8eeb686032345e180bedf39319dc2e0556781c6264bcadba8328a6e1",
+      "reason": "Exact upstream revision used for the converted artifact unverified"
+    }
+  }
+}

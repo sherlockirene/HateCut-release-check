@@ -1,0 +1,202 @@
+name: Isolated macOS release check
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: isolated-release-check
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    if: github.repository == 'sherlockirene/HateCut-release-check' && github.repository_id == '1498260482' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.event.repository.fork == false && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/intel-release-check.yml@refs/heads/main"
+
+  package:
+    needs: gate
+    name: Package ${{ matrix.arch }} ${{ matrix.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['0.1.1701', '0.1.1702']
+        arch: [arm64, x64]
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_TEST_DEBUG: '0'
+      CARGO_BUILD_JOBS: '3'
+      HATECUT_ARTIFACT_PUBLIC: 'true'
+      HATECUT_REPO_PRIVATE: 'false'
+      HATECUT_REPO_FORK: 'false'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: Confirm native architecture
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: |
+          case "$EXPECTED_ARCH" in
+            arm64) host=aarch64-apple-darwin ;;
+            x64) host=x86_64-apple-darwin ;;
+            *) exit 1 ;;
+          esac
+          test "$(rustc --print host-tuple)" = "$host"
+          printf 'TMPDIR=%s\n' "$(cd "$RUNNER_TEMP" && pwd -P)" >> "$GITHUB_ENV"
+      - run: pnpm install --frozen-lockfile
+      - name: Build, mount and smoke test DMG and Home
+        env:
+          VERSION: ${{ matrix.version }}
+          HATECUT_RELEASE_CHECK_BUILD: '1'
+        run: node scripts/release-check/build.mjs "$VERSION"
+      - name: Verify package inventory
+        run: |
+          cd release/release-check
+          shasum -a 256 -c checksums.txt
+          test "$(find . -type f | wc -l | tr -d ' ')" = 6
+          test -z "$(find . -type l)"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: unsigned-${{ matrix.version }}-${{ matrix.arch }}
+          path: release/release-check/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  sign:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release-check
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .node-version
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          pattern: unsigned-*
+          path: staged
+      - name: Fetch only the pinned official Tauri signer
+        run: python3 -B scripts/release-check/sign.py prepare "$PWD/staged" "$RUNNER_TEMP/cli.node"
+      - name: Sign the four archives with isolated preview key
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: python3 -B scripts/release-check/sign.py sign "$PWD/staged" "$RUNNER_TEMP/cli.node"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: signed-0.1.1701
+          path: staged/signed-0.1.1701/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: signed-0.1.1702
+          path: staged/signed-0.1.1702/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  publish-a:
+    needs: sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: signed-0.1.1701
+          path: staged
+      - name: Publish isolated A
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/release-check/publish.sh 0.1.1701 "$PWD/staged"
+
+  discover-a:
+    name: Public install + upstream VAD ${{ matrix.arch }}
+    needs: publish-a
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: bash scripts/release-check/accept.sh discover "$ARCH"
+        env:
+          ARCH: ${{ matrix.arch }}
+
+  publish-b:
+    needs: discover-a
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: signed-0.1.1702
+          path: staged
+      - name: Publish isolated B
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/release-check/publish.sh 0.1.1702 "$PWD/staged"
+
+  update-to-b:
+    name: App updates A to B ${{ matrix.arch }}
+    needs: publish-b
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: bash scripts/release-check/accept.sh update "$ARCH"
+        env:
+          ARCH: ${{ matrix.arch }}

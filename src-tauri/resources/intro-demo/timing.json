@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "sampleRate": 48000,
+  "sourceFrames": 15156168,
+  "lines": [
+    {
+      "id": "opening",
+      "endFrame": 434424
+    },
+    {
+      "id": "greeting",
+      "endFrame": 889344
+    },
+    {
+      "id": "first-fumble",
+      "endFrame": 1152724
+    },
+    {
+      "id": "first-question",
+      "endFrame": 1480926
+    },
+    {
+      "id": "first-sound",
+      "endFrame": 1970530
+    },
+    {
+      "id": "market-stall",
+      "endFrame": 2376356
+    },
+    {
+      "id": "sound-meaning",
+      "endFrame": 2888304
+    },
+    {
+      "id": "feeling-question",
+      "endFrame": 3326048
+    },
+    {
+      "id": "surprise",
+      "endFrame": 3846586
+    },
+    {
+      "id": "listening-quote",
+      "endFrame": 4285294
+    },
+    {
+      "id": "rain-question",
+      "endFrame": 4719328
+    },
+    {
+      "id": "rain-sound",
+      "endFrame": 5222870
+    },
+    {
+      "id": "rain-standpoint",
+      "endFrame": 5681632
+    },
+    {
+      "id": "privacy",
+      "endFrame": 6235980
+    },
+    {
+      "id": "side-note",
+      "endFrame": 6704416
+    },
+    {
+      "id": "distance-question",
+      "endFrame": 7214496
+    },
+    {
+      "id": "distance-lesson",
+      "endFrame": 7726288
+    },
+    {
+      "id": "distance-detail",
+      "endFrame": 8231698
+    },
+    {
+      "id": "other-people",
+      "endFrame": 8660934
+    },
+    {
+      "id": "listener",
+      "endFrame": 9188070
+    },
+    {
+      "id": "repeat",
+      "endFrame": 9407226
+    },
+    {
+      "id": "three-question",
+      "endFrame": 9813432
+    },
+    {
+      "id": "exercise",
+      "endFrame": 10352306
+    },
+    {
+      "id": "exercise-detail",
+      "endFrame": 10789664
+    },
+    {
+      "id": "equipment",
+      "endFrame": 11318378
+    },
+    {
+      "id": "editing-bridge",
+      "endFrame": 11730088
+    },
+    {
+      "id": "editing-rule",
+      "endFrame": 12230630
+    },
+    {
+      "id": "editing-choice",
+      "endFrame": 12663392
+    },
+    {
+      "id": "ending-question",
+      "endFrame": 13101362
+    },
+    {
+      "id": "ending-answer",
+      "endFrame": 13550464
+    },
+    {
+      "id": "ending-image",
+      "endFrame": 13967586
+    },
+    {
+      "id": "call-to-action",
+      "endFrame": 14346202
+    },
+    {
+      "id": "early-point",
+      "endFrame": 14854112
+    },
+    {
+      "id": "signoff",
+      "endFrame": 15156168
+    }
+  ]
+}

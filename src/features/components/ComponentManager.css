@@ -1,0 +1,199 @@
+.component-manager {
+  width: min(636px, calc(100vw - 32px));
+  max-height: 88dvh;
+  overflow: auto;
+  padding: 20px 24px;
+  background: var(--surface-overlay);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: 0 20px 64px var(--shadow);
+  font-size: 13px;
+  white-space: normal;
+}
+.component-manager::backdrop { background: var(--shadow); }
+.component-manager .component-title, .component-actions, .component-source, .component-open {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.component-manager .component-title { justify-content: space-between; }
+.component-manager h2 { margin: 0; font-size: 18px; }
+.component-manager p, .component-manager small {
+  margin: 4px 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.component-manager .component-source { margin: 16px 0; }
+.component-source input {
+  min-width: 0;
+  flex: 1;
+  padding: 7px;
+  border: 1px solid var(--border-control);
+  background: var(--surface-document);
+  color: inherit;
+  border-radius: 7px;
+}
+dialog.component-manager button, .component-open {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  background: var(--surface-panel);
+  color: var(--text-primary);
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 9px;
+  font-size: 12px;
+}
+dialog.component-manager button:hover:enabled { background: var(--surface-hover); }
+.component-manager button:disabled { opacity: .5; }
+.component-manager :focus-visible, .component-open:focus-visible {
+  outline: 2px solid var(--text-muted);
+  outline-offset: 2px;
+}
+dialog.component-manager {
+  box-sizing: border-box;
+  border-radius: 24px;
+  box-shadow: inset 0 1px 0 var(--confirmation-highlight), 0 24px 64px var(--confirmation-shadow), 0 4px 12px var(--shadow);
+  text-align: left;
+  line-height: 1.5;
+  font-weight: 400;
+}
+dialog.component-manager::backdrop { background: var(--confirmation-scrim); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  dialog.component-manager {
+    background: var(--confirmation-glass);
+    -webkit-backdrop-filter: blur(30px) saturate(1.3);
+    backdrop-filter: blur(30px) saturate(1.3);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  dialog.component-manager {
+    background: var(--surface-overlay);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.component-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 15px 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.component-list {
+  background: var(--review-tag);
+  border-radius: 16px;
+  margin: 12px 0;
+  padding: 0 14px;
+}
+.component-columns, .component-row {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) 116px 76px 102px;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0;
+}
+.component-columns {
+  font-size: 11px;
+  padding-bottom: 7px;
+  color: var(--text-muted);
+}
+.component-columns span:nth-child(n+3), .component-size { text-align: right; }
+.component-row { border-top: 1px solid var(--border-subtle); }
+.component-name { display: flex; gap: 10px; align-items: center; }
+.component-name svg { color: var(--text-muted); flex: none; }
+.component-name strong { font-size: 13px; font-weight: 600; }
+.component-manager .component-name small { display: block; margin: 1px 0 0; }
+.component-manager .component-size { font-variant-numeric: tabular-nums; }
+.component-actions { justify-content: flex-end; }
+dialog.component-manager .component-provider {
+  justify-self: start;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 5px 0;
+  gap: 3px;
+}
+.component-provider[aria-expanded="true"] svg { transform: rotate(180deg); }
+.component-urls, .component-row progress { grid-column: 1 / -1; }
+.component-urls {
+  overflow-wrap: anywhere;
+  user-select: text;
+  font-size: 11px;
+  padding: 8px;
+  background: var(--surface-panel);
+  border-radius: 8px;
+}
+.component-urls code { display: block; padding: 3px; }
+.component-row progress { width: 100%; height: 6px; accent-color: var(--accent-fill); }
+.component-bottom {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.component-bottom button:first-child { margin-inline-end: auto; }
+.component-settings { margin-top: 16px; color: var(--text-muted); }
+.component-settings summary { cursor: pointer; width: fit-content; }
+
+.component-manager .component-actions { flex-wrap: wrap; }
+.component-manager [role="alert"] { color: var(--error-text); }
+dialog.component-manager button.component-install:enabled {
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.component-manager .component-provider {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+dialog.component-manager button.component-primary:enabled {
+  background: var(--accent-fill);
+  color: var(--accent-contrast);
+  padding-inline: 14px;
+}
+dialog.component-manager button.component-primary:enabled:hover { background: var(--accent-fill-hover); }
+@media (max-width: 565px) {
+  dialog.component-manager { padding: 16px; }
+  .component-columns { display: none; }
+  .component-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 6px;
+  }
+  .component-row:nth-child(2) { border: 0; }
+  .component-name { overflow-wrap: anywhere; }
+  .component-actions { grid-row: 1; grid-column: 2; }
+  .component-size { grid-row: 2; grid-column: 2; }
+  .component-provider { margin-inline-start: 28px; }
+}
+
+.component-manager .component-engine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.component-manager .component-engine .component-name { min-width: 0; }
+.component-manager .component-engine .component-actions { min-width: 0; max-width: 60%; }
+.component-manager .component-engine span { color: var(--text-muted); overflow-wrap: anywhere; }
+.component-manager .component-engine select {
+  max-width: 100%;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  background: var(--surface-panel);
+  color: var(--text-primary);
+  font-size: 12px;
+}
+.component-manager .component-engine select:disabled { opacity: .5; }
+@media (max-width: 565px) {
+  .component-manager .component-engine { border-bottom: 0; }
+  .component-manager .component-engine .component-actions { max-width: 48%; }
+}

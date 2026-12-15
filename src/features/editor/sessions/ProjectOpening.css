@@ -1,0 +1,46 @@
+.project-opening {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-rows: auto 1fr;
+  background: var(--surface-document);
+}
+.project-opening header {
+  padding: 8px 14px;
+  border-block-end: 1px solid var(--border-subtle);
+  background: var(--surface-control);
+}
+.project-opening button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12px;
+}
+.project-opening button:hover { background: var(--surface-hover); }
+.project-opening-content {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px 20px 52px;
+  text-align: center;
+}
+.project-opening-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+.project-opening-content h1 { font-size: 20px; font-weight: 650; overflow-wrap: anywhere; }
+.project-opening-content p { font-size: 13px; line-height: 1.65; }
+.project-opening-content .project-opening-detail { max-width: 36ch; color: var(--text-muted); overflow-wrap: anywhere; }
+.project-opening-content progress { width: min(160px, 100%); height: 5px; accent-color: var(--accent-fill); }
+@media (prefers-reduced-motion: reduce) {
+  .project-opening-content progress { visibility: hidden; }
+}

@@ -1,0 +1,66 @@
+.alignment-cue[data-alignment-state="confirmed"],
+.alignment-cue[data-alignment-state="pending"],
+.alignment-cue[data-alignment-state="paused"] {
+  text-decoration: underline dotted var(--border-control);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.alignment-cue[data-alignment-state="review"] {
+  text-decoration: underline dashed var(--risk-edge);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.alignment-cue[data-alignment-state="aligning"] {
+  border-radius: 3px;
+  background-color: var(--selection-fill);
+  animation: cue-alignment-pulse 1.6s ease-in-out infinite alternate;
+}
+.alignment-cue:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+@keyframes cue-alignment-pulse {
+  from { background-color: var(--selection-fill); }
+  to { background-color: var(--selection-emphasis); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alignment-cue[data-alignment-state="aligning"] { animation: none; }
+}
+.cue-alignment-summary {
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+}
+.cue-alignment-summary:hover { background: var(--surface-hover); }
+.cue-alignment-tip {
+  position: absolute;
+  z-index: 5;
+  width: max-content;
+  max-width: min(265px, 100%);
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--surface-overlay);
+  box-shadow: 0 5px 14px var(--shadow);
+  color: var(--text-primary);
+  font: 12px/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.cue-alignment-tip p { margin: 0 0 4px; }
+.cue-alignment-tip button {
+  background: var(--surface-hover);
+  border: 0;
+  border-radius: 4px;
+  color: var(--text-primary);
+  cursor: pointer;
+  font: inherit;
+  padding: 3px 6px;
+}
+.cue-alignment-tip [role="alert"] { margin: 4px 0 0; color: var(--error-text); }
+.transcript-surface [data-trace-id] { cursor: pointer; }
+.transcript-surface [data-trace-id]:focus-visible { outline: 2px solid var(--focus-ring); }

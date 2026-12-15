@@ -1,0 +1,54 @@
+{
+  "src/app/AppShell.tsx": {
+    "@tauri-apps/api/core": [
+      "call isTauri",
+      "import isTauri"
+    ]
+  },
+  "src/features/editor/SharedSourceEditor.test.tsx": {
+    "@tauri-apps/api/core": [
+      "import invoke",
+      "import() type",
+      "reference invoke",
+      "reference invoke",
+      "test mock"
+    ]
+  },
+  "src/features/editor/activity/SpeechPerformance.test.tsx": {
+    "@tauri-apps/api/core": [
+      "import invoke",
+      "reference invoke",
+      "reference invoke",
+      "test mock"
+    ]
+  },
+  "src/features/editor/sessions/ProjectOpening.stories.tsx": {
+    "@tauri-apps/api/mocks": [
+      "call mockIPC",
+      "import clearMocks",
+      "import mockIPC",
+      "reference clearMocks"
+    ]
+  },
+  "src/features/editor/sessions/ProjectSnapshots.stories.tsx": {
+    "@tauri-apps/api/mocks": [
+      "call clearMocks",
+      "call mockIPC",
+      "import clearMocks",
+      "import mockIPC"
+    ]
+  },
+  "src/features/editor/workspace/WorkbenchPreview.stories.tsx": {
+    "@tauri-apps/api/mocks": [
+      "call clearMocks",
+      "call mockIPC",
+      "import clearMocks",
+      "import mockIPC"
+    ]
+  },
+  "src/features/projects/storage/StorageDialogFlow.test.tsx": {
+    "@tauri-apps/api/core": [
+      "test mock"
+    ]
+  }
+}

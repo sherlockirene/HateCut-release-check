@@ -1,0 +1,40 @@
+.import-screen { min-height: 100dvh; }
+.import-main { width: min(720px, calc(100% - 36px)); margin: 60px auto 48px; }
+.material-choose, .material-secondary, .material-remove, .import-primary {
+  min-height: 33px; padding: 6px 11px; border: 1px solid var(--border-control); border-radius: 5px;
+  background: var(--surface-document); color: var(--text-primary); font-size: 13px; white-space: nowrap;
+}
+.material-remove { border-color: transparent; background: none; }
+.material-choose:hover:enabled, .material-remove:hover:enabled, .material-secondary:hover:enabled { background: var(--surface-hover); }
+.import-footer { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 21px; }
+.import-primary { min-height: 36px; background: var(--accent-fill); border-color: var(--accent-fill); color: var(--accent-contrast); }
+.import-primary:hover:enabled { background: var(--accent-fill-hover); }
+.import-error { color: var(--error-text); font-size: 13px; line-height: 1.5; margin-right: auto; }
+.project-save-error { padding: 14px 16px; background: var(--error-fill); color: var(--text-muted); font-size: 13px; }
+.import-main { width: min(910px, calc(100% - 48px)); margin-top: 34px; }
+.project-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.project-panel-heading h1 { font: 650 26px/1.25 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; margin: 0; }
+.media-drop-area button, .titlebar button { display: inline-flex; align-items: center; gap: 6px; }
+.project-icon {
+  display: inline-grid; place-items: center; min-height: 30px; padding: 4px 7px;
+  color: inherit; border: 0; background: transparent; border-radius: 6px;
+}
+.project-icon:hover:enabled { background: var(--surface-hover); }
+.import-workspace { padding: 22px; background: var(--surface-document); border: 1px solid var(--border-subtle); border-radius: 12px; }
+.import-overlay { position: fixed; z-index: 25; inset: 0; display: grid; place-items: center; padding: 20px; background: var(--scrim); }
+.import-overlay .import-workspace { width: min(760px, 100%); max-height: calc(100dvh - 42px); overflow: auto; }
+.project-rename input, .import-media-list select { border: 1px solid var(--border-control); border-radius: 5px; padding: 7px 9px; font: inherit; color: var(--text-primary); background: var(--surface-document); }
+.media-drop-area { display: flex; align-items: center; gap: 10px; padding: 12px; margin-top: 14px; font-size: 13px; color: var(--accent-text);
+  background: var(--surface-control); border: 1px dashed var(--border-control); border-radius: 7px; }
+.media-drop-area span { flex: 1; }
+.import-media-list { display: grid; padding: 0; margin: 10px 0; list-style: none; }
+.import-media-list li { display: flex; align-items: center; gap: 8px; padding: 8px 2px; border-bottom: 1px solid var(--border-subtle); }
+.import-item { flex: 1; min-width: 0; }
+.import-item strong, .import-item small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.import-item small, .import-note { color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+.import-sidecar { max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.import-insert, .browser-import-file { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+.browser-import-file { margin-top: 12px; justify-content: space-between; }
+@media (max-width: 600px) {
+  .import-media-list li { flex-wrap: wrap; }
+}

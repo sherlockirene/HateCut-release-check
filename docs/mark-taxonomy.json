@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "types": [
+    {
+      "code": "chapter",
+      "label": "章节",
+      "category": "structure",
+      "scope": "sequence",
+      "description": "标记同一序列里一个连续的主题范围，用于大纲、章节选材和调序。",
+      "requiresTitle": true,
+      "requiresNote": false
+    },
+    {
+      "code": "paragraph",
+      "label": "段落",
+      "category": "structure",
+      "scope": "sequence",
+      "description": "标记表达同一个要点的连续范围，用于整段调整。可以属于章节，也可以独立存在。",
+      "requiresTitle": false,
+      "requiresNote": false
+    },
+    {
+      "code": "quote",
+      "label": "金句",
+      "category": "content",
+      "scope": "source",
+      "description": "可独立理解、适合摘录或放入集锦的表达。若理解它需要前文，一并标记必要的上下文。",
+      "requiresTitle": false,
+      "requiresNote": false
+    },
+    {
+      "code": "keep",
+      "label": "重点保留",
+      "category": "content",
+      "scope": "source",
+      "description": "保留原意或叙事所需的事实、观点、限定条件或上下文。",
+      "requiresTitle": false,
+      "requiresNote": true
+    },
+    {
+      "code": "compress",
+      "label": "可压缩",
+      "category": "content",
+      "scope": "source",
+      "description": "有必要保留的内容，但可以缩短表达。注明应保留的要点以及冗余在哪里。",
+      "requiresTitle": false,
+      "requiresNote": true
+    },
+    {
+      "code": "omit_candidate",
+      "label": "可省略",
+      "category": "content",
+      "scope": "source",
+      "description": "可能整段省略的内容，例如偏题插话或完整重复。注明省略后为何不影响理解或原意。",
+      "requiresTitle": false,
+      "requiresNote": true
+    },
+    {
+      "code": "repeated_start",
+      "label": "重复起句",
+      "category": "content",
+      "scope": "source",
+      "description": "同一句话开始后重来。标记多余的那次起句，保留后面承担语义的完整表达。无法确定保留哪次时标记为「需核对」。",
+      "requiresTitle": false,
+      "requiresNote": false
+    },
+    {
+      "code": "repeated_expression",
+      "label": "重复表达",
+      "category": "content",
+      "scope": "source",
+      "description": "已在附近完整表达过的句子或短语。标记疑似多余的一次，说明与哪处内容重复。若新增信息或有意强调，保留该表达。",
+      "requiresTitle": false,
+      "requiresNote": true
+    },
+    {
+      "code": "filler",
+      "label": "口水词",
+      "category": "content",
+      "scope": "source",
+      "description": "只起占位作用的语气词或套语，例如某处的「呃」「嗯」「那个」「然后」「就是」。有应答、语气、时序或衔接作用时保留。",
+      "requiresTitle": false,
+      "requiresNote": false
+    },
+    {
+      "code": "needs_review",
+      "label": "需核对",
+      "category": "content",
+      "scope": "source",
+      "description": "需要人判断的地方，例如转写、指代、事实或剪辑意图有疑问。注明具体需要核对什么。",
+      "requiresTitle": false,
+      "requiresNote": true
+    }
+  ],
+  "origins": [
+    {
+      "code": "user",
+      "label": "人工"
+    },
+    {
+      "code": "agent",
+      "label": "AI"
+    }
+  ],
+  "presets": [
+    {
+      "code": "rough_cut",
+      "label": "章节粗剪",
+      "types": [
+        "chapter",
+        "paragraph",
+        "keep",
+        "compress",
+        "omit_candidate"
+      ]
+    },
+    {
+      "code": "repetition_cleanup",
+      "label": "处理重复",
+      "types": [
+        "repeated_start",
+        "repeated_expression"
+      ]
+    },
+    {
+      "code": "speech_cleanup",
+      "label": "精修口语",
+      "types": [
+        "repeated_start",
+        "repeated_expression",
+        "filler"
+      ]
+    },
+    {
+      "code": "highlights",
+      "label": "选金句",
+      "types": [
+        "quote"
+      ]
+    },
+    {
+      "code": "review",
+      "label": "待核对",
+      "types": [
+        "needs_review"
+      ]
+    }
+  ]
+}

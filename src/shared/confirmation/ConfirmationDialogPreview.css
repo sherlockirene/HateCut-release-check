@@ -1,0 +1,70 @@
+.confirmation-preview {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+  background: var(--surface-control);
+  color: var(--text-primary);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.confirmation-preview-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 15px 24px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-document);
+  font-weight: 650;
+}
+
+.confirmation-preview-main {
+  width: min(620px, calc(100% - 32px));
+  margin: clamp(28px, 12vh, 96px) auto 28px;
+}
+
+.confirmation-preview-main h1 {
+  margin: 0 0 12px;
+  font-size: 24px;
+}
+
+.confirmation-preview-list {
+  margin: 0;
+  padding: 4px 16px;
+  list-style: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--surface-document);
+}
+
+.confirmation-preview-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-height: 54px;
+}
+
+.confirmation-preview-list > li + li {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.confirmation-preview-list span {
+  color: var(--text-muted);
+}
+
+.confirmation-preview-list button {
+  padding: 4px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  background: var(--surface-control);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.confirmation-preview-list button:focus-visible {
+  outline: 2px solid var(--text-muted);
+  outline-offset: 2px;
+}
