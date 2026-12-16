@@ -80,6 +80,12 @@ struct Paths {
 
 impl Paths {
     fn user() -> Result<Self> {
+        if cfg!(hatecut_manual_preview) {
+            return Err(Error::new(
+                "PREVIEW_AGENT_DISABLED",
+                "手测预览不连接 Codex，也不安装技能或 CLI。",
+            ));
+        }
         let home = std::env::home_dir()
             .ok_or_else(|| Error::new("AGENT_HOME_UNAVAILABLE", "无法定位当前用户目录。"))?;
         Ok(Self {

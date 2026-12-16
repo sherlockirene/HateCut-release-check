@@ -86,6 +86,12 @@ impl Profiles {
     }
 
     pub(crate) fn load() -> Result<Self> {
+        if cfg!(hatecut_manual_preview) {
+            return Err(Error::new(
+                "SPEECH_CONFIG",
+                "手测预览没有模型，建议使用示例或带字幕的素材。",
+            ));
+        }
         if let Some(trial) = crate::perf::scope::current() {
             let mut profiles = Self::from_native(trial.route.clone());
             if let Some(probe) = &trial.fa_probe {

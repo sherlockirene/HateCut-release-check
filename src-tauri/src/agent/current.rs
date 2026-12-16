@@ -52,6 +52,9 @@ impl Lease {
 pub(crate) struct Windows(Mutex<BTreeMap<String, Lease>>);
 impl Windows {
     pub(crate) fn set(&self, label: &str, path: Option<&Path>) -> Result<()> {
+        if cfg!(hatecut_manual_preview) {
+            return Ok(());
+        }
         let mut map = self.0.lock().unwrap_or_else(|err| err.into_inner());
         map.remove(label);
         if let Some(path) = path {

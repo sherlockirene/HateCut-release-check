@@ -6,7 +6,9 @@ import { tmpdir } from "node:os";
 
 const app = process.argv[2];
 const configured = process.argv[3] === "--configured-updater";
-if (configured) assert.ok(["x64", "arm64"].includes(process.arch));
+const manual = process.argv[3] === "--manual-preview";
+if (manual) assert.equal(process.env.HATECUT_MANUAL_PREVIEW_BUILD, "1");
+if (configured || manual) assert.ok(["x64", "arm64"].includes(process.arch));
 else assert.equal(process.arch, "x64");
 assert.equal(process.env.GITHUB_ACTIONS, "true");
 const home = realpathSync(mkdtempSync(join(tmpdir(), "hatecut-intel-home-")));
@@ -54,7 +56,18 @@ try {
   }
   const input = join(projectHome, "tone.wav"), output = join(projectHome, "edited.wav");
   writeFileSync(input, pcm);
-  const run = (...args) => command("--project", join(projectHome, "fixture.podedit"), ...args);
+  const safeProjects = manual ? join(projectHome,
+    "Library/Application Support/com.hatecut.manualpreview/Projects") : projectHome;
+  mkdirSync(safeProjects, { recursive: true });
+  if (manual) {
+    const cliError = (...args) => JSON.parse(spawnSync(sandbox, ["-p", fence, cli, ...args], {
+      env: { ...env, HOME: projectHome, CFFIXED_USER_HOME: projectHome }, cwd: projectHome,
+      timeout: 20000, encoding: "utf8",
+    }).stdout).error?.code;
+    assert.equal(cliError("--project", join(projectHome, "separate.podedit"), "project", "create"), "PREVIEW_ISOLATED");
+    assert.equal(cliError("agent", "status"), "PREVIEW_AGENT_DISABLED");
+  }
+  const run = (...args) => command("--project", join(safeProjects, "fixture.podedit"), ...args);
   run("project", "create");
   run("asset", "add", "--input", input);
   const asset = ["--asset", "asset-1"];

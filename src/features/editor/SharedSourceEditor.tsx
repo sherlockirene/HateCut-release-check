@@ -562,7 +562,7 @@ export default function SharedSourceEditor({ path, onHome, paired, projectTitle,
         setRange(undefined);
         await refreshMainDocument(revision, change);
       }} />}
-    onCopyCodex={mainMode ? () => copyEditorHandoff(path) : undefined}
+    onCopyCodex={mainMode && import.meta.env.VITE_HATECUT_MANUAL_PREVIEW !== "1" ? () => copyEditorHandoff(path) : undefined}
     demo={mainMode ? mainWorkspace : editingPaired ? paired.media.workspace : projection.workspace}
     media={editingPaired ? paired.media : undefined}
     savedEdit={editingPaired ? paired.edit() : undefined} onSave={editingPaired ? paired.save : undefined}

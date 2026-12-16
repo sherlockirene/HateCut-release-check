@@ -5,6 +5,8 @@ mod desktop;
 mod editing;
 mod github;
 pub mod live;
+#[cfg(hatecut_manual_preview)]
+mod manual_preview;
 pub mod manuscript;
 pub mod media;
 pub mod perf;
@@ -93,12 +95,14 @@ pub fn run() {
                 let _ = window.show();
                 let _ = window.set_focus();
             }
-        }))
-        .plugin(
-            tauri_plugin_updater::Builder::new()
-                .pubkey(updates::public_key())
-                .build(),
-        )
+        }));
+    #[cfg(not(hatecut_manual_preview))]
+    let builder = builder.plugin(
+        tauri_plugin_updater::Builder::new()
+            .pubkey(updates::public_key())
+            .build(),
+    );
+    let builder = builder
         .manage(updates::Pending::default())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())

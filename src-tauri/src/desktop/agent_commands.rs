@@ -34,6 +34,8 @@ pub(crate) fn active_project(
 
 #[tauri::command]
 pub async fn project_cli_activity(path: PathBuf) -> Result<Vec<agent::activity::Activity>> {
+    #[cfg(hatecut_manual_preview)]
+    crate::manual_preview::project(&path)?;
     tauri::async_runtime::spawn_blocking(move || agent::activity::project_activity(&path))
         .await
         .map_err(|error| Error::new("AGENT_ACTIVITY_IO", error.to_string()))?

@@ -10,6 +10,10 @@ use tauri::{Emitter, Manager};
 pub struct PendingProject(Mutex<Option<PathBuf>>);
 
 pub fn open_event<R: tauri::Runtime>(app: &tauri::AppHandle<R>, path: PathBuf) {
+    #[cfg(hatecut_manual_preview)]
+    if crate::manual_preview::project(&path).is_err() {
+        return;
+    }
     if is_project_file(&path) && path.is_file() {
         #[cfg(target_os = "macos")]
         crate::startup::project_requested();
@@ -62,6 +66,11 @@ pub async fn project_create_in(
     cache_budget_mib: Option<u32>,
 ) -> Result<PathBuf> {
     task(move || {
+        #[cfg(hatecut_manual_preview)]
+        let folder = {
+            let _ = folder;
+            crate::manual_preview::projects()?
+        };
         Store::create_with_cache(
             &folder,
             &title,
@@ -189,7 +198,12 @@ pub async fn project_delete(window: tauri::Window, path: PathBuf, token: String)
 
 #[tauri::command]
 pub async fn project_package(path: PathBuf, output: PathBuf) -> Result<PathBuf> {
-    task(move || Store::open(&path)?.package_project(&output)).await
+    task(move || {
+        #[cfg(hatecut_manual_preview)]
+        crate::manual_preview::project(&output)?;
+        Store::open(&path)?.package_project(&output)
+    })
+    .await
 }
 
 #[tauri::command]

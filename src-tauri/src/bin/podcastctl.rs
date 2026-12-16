@@ -175,6 +175,12 @@ fn run(args: Args) -> Result<Value> {
         return agent::current();
     }
     if args.command == "agent" {
+        if cfg!(hatecut_manual_preview) {
+            return Err(Error::new(
+                "PREVIEW_AGENT_DISABLED",
+                "手测预览不连接 Codex。",
+            ));
+        }
         return Ok(match args.subcommand.as_str() {
             "progress" => agent::progress(
                 Path::new(args.required("--project")?),

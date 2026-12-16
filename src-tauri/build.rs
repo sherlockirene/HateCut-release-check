@@ -26,6 +26,7 @@ fn repository(slug: &str) -> bool {
 fn main() {
     println!("cargo:rustc-check-cfg=cfg(hatecut_internal)");
     println!("cargo:rustc-check-cfg=cfg(hatecut_release_check)");
+    println!("cargo:rustc-check-cfg=cfg(hatecut_manual_preview)");
     // Only a validated tag build or the isolated verification workflow may
     // opt a client into updates. A checkout, PR or repository slug alone cannot.
     let mut updates = String::new();
@@ -34,7 +35,32 @@ fn main() {
     let mut key = String::new();
     let release = setting("HATECUT_RELEASE_BUILD");
     let release_check = setting("HATECUT_RELEASE_CHECK_BUILD");
-    if release_check == "1" {
+    if setting("HATECUT_MANUAL_PREVIEW_BUILD") == "1" {
+        assert!(
+            release.is_empty() && release_check.is_empty(),
+            "manual preview must not enable publishing or A/B"
+        );
+        assert_eq!(setting("GITHUB_ACTIONS"), "true");
+        assert_eq!(setting("GITHUB_SERVER_URL"), "https://github.com");
+        assert_eq!(setting("GITHUB_EVENT_NAME"), "workflow_dispatch");
+        assert_eq!(setting("GITHUB_REF"), "refs/heads/main");
+        assert_eq!(setting("GITHUB_ACTOR"), "sherlockirene");
+        assert_eq!(
+            setting("GITHUB_REPOSITORY"),
+            "sherlockirene/HateCut-release-check"
+        );
+        assert_eq!(setting("GITHUB_REPOSITORY_ID"), "1498260482");
+        assert_eq!(
+            setting("GITHUB_WORKFLOW_REF"),
+            "sherlockirene/HateCut-release-check/.github/workflows/manual-preview.yml@refs/heads/main"
+        );
+        assert!(matches!(
+            setting("CARGO_CFG_TARGET_ARCH").as_str(),
+            "x86_64" | "aarch64"
+        ));
+        assert_eq!(setting("CARGO_FEATURE_INTEL_ARTIFACT_PREVIEW"), "1");
+        println!("cargo:rustc-cfg=hatecut_manual_preview");
+    } else if release_check == "1" {
         assert!(release.is_empty(), "separate verification channel required");
         assert_eq!(setting("GITHUB_ACTIONS"), "true");
         assert_eq!(setting("GITHUB_SERVER_URL"), "https://github.com");

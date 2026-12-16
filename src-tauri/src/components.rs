@@ -81,7 +81,9 @@ fn source_error() -> Error {
 fn root() -> Result<PathBuf> {
     #[cfg(hatecut_release_check)]
     return Ok(crate::release_check::scratch()?.join("component-store"));
-    #[cfg(not(hatecut_release_check))]
+    #[cfg(hatecut_manual_preview)]
+    return Ok(crate::manual_preview::root()?.join("components"));
+    #[cfg(not(any(hatecut_release_check, hatecut_manual_preview)))]
     Ok(std::env::home_dir()
         .ok_or_else(source_error)?
         .join("Library/Application Support/com.podcasteditor.desktop/components"))
@@ -103,6 +105,9 @@ pub(crate) fn current(dir: &Path, id: &str) -> Option<PathBuf> {
     .then(|| dir.join(leaf))
 }
 pub(crate) fn active(id: &str) -> Option<PathBuf> {
+    if cfg!(hatecut_manual_preview) {
+        return None;
+    }
     if id == "speech" {
         return models::GROUP
             .iter()
@@ -121,6 +126,9 @@ fn size(p: &Path) -> u64 {
     p.metadata().map(|m| m.len()).unwrap_or(0)
 }
 fn source(input: Option<&str>) -> String {
+    if cfg!(hatecut_manual_preview) {
+        return String::new();
+    }
     input
         .map(String::from)
         .or_else(|| std::env::var("PODCAST_COMPONENT_SOURCE").ok())
@@ -767,6 +775,8 @@ pub(crate) fn operation_lock(dir: &Path) -> Result<File> {
 }
 
 pub fn action(op: &str, id: &str, input: Option<&str>) -> Result<Value> {
+    #[cfg(hatecut_manual_preview)]
+    crate::manual_preview::component_action(op)?;
     let dir = root()?;
     if matches!(op, "profiles" | "select") {
         return profiles::action(&dir, op, id, input);

@@ -78,6 +78,8 @@ impl Store {
             ));
         }
         let folder = std::path::absolute(parent).map_err(io)?.join(&name);
+        #[cfg(hatecut_manual_preview)]
+        crate::manual_preview::project(&folder)?;
         fs::create_dir(&folder).map_err(|error| {
             if error.kind() == std::io::ErrorKind::AlreadyExists {
                 Error::new(
@@ -159,6 +161,8 @@ impl Store {
     }
 
     pub(super) fn save_copy(&self, output: &Path, owner: Option<&Path>) -> Result<()> {
+        #[cfg(hatecut_manual_preview)]
+        crate::manual_preview::project(output)?;
         if !output
             .extension()
             .is_some_and(|ext| ext.eq_ignore_ascii_case("podedit"))

@@ -272,7 +272,7 @@ export default function AppShell() {
       onTryExample={desktop && hasIntroDemo ? async () => openProjectFile(await createIntroDemo()) : undefined}
       onManage={(id, action, value) => manageRecentProject(desktop, loadProjects, id, action, value)}
       onPreviewDelete={desktop ? id => previewDesktopDelete(id.slice(sourcePrefix.length)) : undefined}
-      onConnectCodex={desktop ? async () => {
+      onConnectCodex={desktop && import.meta.env.VITE_HATECUT_MANUAL_PREVIEW !== "1" ? async () => {
         const result = await connectEditorSkill();
         if (!result.connected) throw new Error("Codex 集成文件未就绪。");
         return "已连接 Codex。打开工程后可以直接在 Codex 中说「帮我粗剪这期播客」。";

@@ -1,7 +1,7 @@
 import { signUpdate } from "./update-package.mjs";
 import { verifyMedia } from "./verify-media-mac.mjs";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
@@ -75,7 +75,15 @@ function verify(app, version, arch, matrix, identity = { name, identifier }) {
   assert.equal(value("CFBundleIdentifier"), identity.identifier);
   assert.equal(value("CFBundleName"), identity.name);
   assert.equal(value("CFBundleShortVersionString"), version);
-  assert.equal(value("CFBundleDocumentTypes.0.CFBundleTypeExtensions.0"), "podedit");
+  if (identity.manual) {
+    const registered = spawnSync("plutil", ["-extract", "CFBundleDocumentTypes", "json", "-o", "-", plist],
+      { encoding: "utf8" });
+    assert.ok(!registered.error && (registered.status === 1 ||
+      registered.status === 0 && JSON.stringify(JSON.parse(registered.stdout)) === "[]"),
+    "手测包不能注册正式工程文件类型");
+  } else {
+    assert.equal(value("CFBundleDocumentTypes.0.CFBundleTypeExtensions.0"), "podedit");
+  }
   const bin = join(app, "Contents/MacOS");
   for (const exe of [value("CFBundleExecutable"), "podcastctl", "PodcastMedia/ffmpeg", "PodcastMedia/ffprobe"]) {
     const binary = join(bin, exe);
@@ -193,13 +201,15 @@ function release() {
   packageMac(metadata.target_directory, version, arch, dmg, output, dmgOnly, matrix, distribution, intelPreview);
 }
 
-export function packageMac(target, version, arch, dmg, output, dmgOnly = false, matrix = undefined, distribution = undefined, intelPreview = false, releaseCheck = undefined) {
+export function packageMac(target, version, arch, dmg, output, dmgOnly = false, matrix = undefined, distribution = undefined, intelPreview = false, preview = undefined) {
   const media = read("bash", "scripts/build-media-mac.sh");
   const work = realpathSync(mkdtempSync(join(tmpdir(), "podcast-release-")));
   const contents = join(work, "contents");
   const mount = join(work, "mount");
   const file = join(work, dmg);
-  const identity = releaseCheck ?? { identifier, name };
+  const identity = preview ?? { identifier, name };
+  const manual = preview?.manual === true;
+  const releaseCheck = Boolean(preview && !manual);
   const bundle = identity.name + ".app";
   const app = join(contents, bundle);
   let mounted = false;
@@ -230,7 +240,8 @@ export function packageMac(target, version, arch, dmg, output, dmgOnly = false, 
       }
       copyFileSync("scripts/build-media-mac.sh", join(contents, "build-media-mac.sh"));
       copyFileSync("LICENSE", join(contents, "HateCut-GPL-3.0.txt"));
-      copyFileSync("docs/intel-artifact.md", join(contents, "验证包说明.md"));
+      copyFileSync(manual ? "scripts/release-check/MANUAL-PREVIEW.md" : "docs/intel-artifact.md",
+        join(contents, manual ? "手测预览说明.md" : "验证包说明.md"));
     } else {
       symlinkSync("/Applications", join(contents, "应用程序"));
       writeFileSync(join(contents, "安装说明.txt"), readFileSync("scripts/install-mac.txt", "utf8").replaceAll("{{productName}}", name));
@@ -248,7 +259,7 @@ export function packageMac(target, version, arch, dmg, output, dmgOnly = false, 
         ["speech", "punctuate", "media"]);
     }
     if (intelPreview) run(process.execPath, "scripts/intel-artifact-smoke.mjs", join(mount, bundle),
-      ...(releaseCheck ? ["--configured-updater"] : []));
+      ...(releaseCheck ? ["--configured-updater"] : manual ? ["--manual-preview"] : []));
     else verifyMedia(cli, Boolean(matrix));
     run("hdiutil", "detach", mount);
     mounted = false;
@@ -260,10 +271,11 @@ export function packageMac(target, version, arch, dmg, output, dmgOnly = false, 
         { env: { ...process.env, COPYFILE_DISABLE: "1" } });
       updates.push(archive);
     }
-    publish(file, output, { distribution, sourceSha: dmgOnly ? process.env.GITHUB_SHA : undefined, version, arch, identifier: identity.identifier, signing: "ad-hoc", releaseCheck: Boolean(releaseCheck) || undefined,
+    publish(file, output, { distribution, sourceSha: dmgOnly ? process.env.GITHUB_SHA : undefined, version, arch, identifier: identity.identifier, signing: "ad-hoc", releaseCheck: releaseCheck || undefined, manualPreview: manual || undefined,
       ffmpeg: "8.1.4", intelPreview: intelPreview || undefined, builtAt: new Date().toISOString() },
       [...updates, join(media, "ffmpeg-8.1.4.tar.xz"), "scripts/build-media-mac.sh"]);
-    console.log(releaseCheck ? "隔离升级验收包已生成" : intelPreview ? "Intel 验证包已生成" : "内测包已生成", join(output, dmg));
+    console.log(manual ? "手测预览包已生成" : releaseCheck ? "隔离升级验收包已生成" :
+      intelPreview ? "Intel 验证包已生成" : "内测包已生成", join(output, dmg));
   } finally {
     if (mounted) run("hdiutil", "detach", mount);
     rmSync(work, { recursive: true, force: true });

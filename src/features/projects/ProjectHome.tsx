@@ -177,6 +177,8 @@ export default function ProjectHome({ projects, creating = false, capture, loadi
     <main className="project-home" onKeyDown={(event) => {
       if (event.key === "Escape" && !menu && !event.defaultPrevented) setRename(undefined);
     }}>
+      {import.meta.env.VITE_HATECUT_MANUAL_PREVIEW === "1" &&
+        <p role="note">手测预览。可体验内置示例或新建独立项目；不使用正式项目、自动更新、本地模型或 Codex。</p>}
       <div className="project-heading">
         <h1>最近项目</h1>
         {onConnectCodex && <>

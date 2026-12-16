@@ -1,0 +1,120 @@
+name: Finder manual preview (Intel + Apple Silicon)
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: isolated-release-check
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'sherlockirene/HateCut-release-check' && github.repository_id == '1498260482' && github.ref == 'refs/heads/main' && !github.event.repository.private && !github.event.repository.fork && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+    name: Finder preview package ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: macos-15-intel
+            host: x86_64-apple-darwin
+          - arch: arm64
+            runner: macos-26
+            host: aarch64-apple-darwin
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    env:
+      HATECUT_ARTIFACT_PUBLIC: 'true'
+      HATECUT_REPO_FORK: 'false'
+      CARGO_BUILD_JOBS: '3'
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_TEST_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: Native host and canonical temporary directory
+        env:
+          EXPECTED_HOST: ${{ matrix.host }}
+        run: |
+          test "$(rustc --print host-tuple)" = "$EXPECTED_HOST"
+          printf 'TMPDIR=%s\n' "$(cd "$RUNNER_TEMP" && pwd -P)" >> "$GITHUB_ENV"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - name: Build, validate isolated app, verify DMG and embedded editing
+        env:
+          HATECUT_MANUAL_PREVIEW_BUILD: '1'
+        run: node scripts/release-check/manual-preview.mjs
+      - name: Verify five expected files
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: |
+          cd release/manual-preview
+          shasum -a 256 -c checksums.txt
+          jq -e --arg arch "$EXPECTED_ARCH" --arg sha "$GITHUB_SHA" \
+            '.arch==$arch and .sourceSha==$sha and .version=="0.1.17" and .manualPreview==true and .identifier=="com.hatecut.manualpreview" and .signing=="ad-hoc" and (.releaseCheck|not) and (.distribution|not)' manifest.json
+          test "$(find . -type f | wc -l | tr -d ' ')" = 5
+          test -z "$(find . -type l)"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: manual-preview-${{ matrix.arch }}
+          path: release/manual-preview/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  prerelease:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          pattern: manual-preview-*
+          path: staged
+      - name: Publish isolated manual prerelease only (no updater, secrets or weights)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=sherlockirene/HateCut-release-check
+          [[ "$GITHUB_REPOSITORY" == "$repo" && "$GITHUB_REPOSITORY_ID" == 1498260482 ]]
+          [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_ACTOR" == sherlockirene ]]
+          [[ "$GITHUB_WORKFLOW_REF" == "$repo/.github/workflows/manual-preview.yml@refs/heads/main" ]]
+          tag=v0.1.17-manual.1
+          if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+            echo "Refusing to overwrite the hand-test release"
+            exit 1
+          fi
+          mkdir out
+          for arch in x64 arm64; do
+            src="staged/manual-preview-$arch"
+            dmg="HateCut-Manual-Preview-0.1.17-$arch.dmg"
+            sha="$(jq -er --arg arch "$arch" --arg head "$GITHUB_SHA" --arg dmg "$dmg" \
+              'select(.arch==$arch and .dmg==$dmg and .sourceSha==$head and .manualPreview==true and .identifier=="com.hatecut.manualpreview" and .signing=="ad-hoc" and (.releaseCheck|not) and (.distribution|not)) | .sha256 | select(test("^[a-f0-9]{64}$"))' "$src/manifest.json")"
+            printf '%s  %s\n' "$sha" "$src/$dmg" | sha256sum -c -
+            cp "$src/$dmg" "out/$dmg"
+            cp "$src/manifest.json" "out/build-$arch.json"
+          done
+          for file in ffmpeg-8.1.4.tar.xz build-media-mac.sh; do
+            cmp "staged/manual-preview-x64/$file" "staged/manual-preview-arm64/$file"
+            cp "staged/manual-preview-x64/$file" out/
+          done
+          cp scripts/release-check/MANUAL-PREVIEW.md out/
+          cd out
+          sha256sum -- * > SHA256SUMS
+          gh release create "$tag" --repo "$repo" --target "$GITHUB_SHA" --latest=false --prerelease \
+            --title 'HateCut 手测预览 · Intel / Apple Silicon（非正式版）' \
+            --notes-file MANUAL-PREVIEW.md -- *

@@ -114,6 +114,8 @@ impl Store {
     }
 
     pub fn open(path: &Path) -> Result<Self> {
+        #[cfg(hatecut_manual_preview)]
+        crate::manual_preview::project(path)?;
         if !path.is_file() {
             return Err(Error::new("PROJECT_NOT_FOUND", "找不到指定的协作项目。"));
         }
@@ -162,6 +164,8 @@ impl Store {
     }
 
     pub(super) fn connect(&self, create: bool) -> Result<Connection> {
+        #[cfg(hatecut_manual_preview)]
+        crate::manual_preview::project(&self.0)?;
         let flags = OpenFlags::SQLITE_OPEN_READ_WRITE
             | if create {
                 OpenFlags::SQLITE_OPEN_CREATE

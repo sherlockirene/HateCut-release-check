@@ -448,6 +448,9 @@ fn imported(dir: &Path, key: &str) -> Result<(Value, Value, Vec<u8>)> {
 }
 
 pub fn verify_directory(path: &str) -> Result<Value> {
+    if cfg!(hatecut_manual_preview) {
+        return Err(invalid());
+    }
     Ok(imported(Path::new(path), &public_key())?.0)
 }
 
@@ -492,6 +495,9 @@ pub async fn update_download(
 
 #[tauri::command]
 pub async fn update_install(app: tauri::AppHandle, version: String) -> Result<()> {
+    if cfg!(hatecut_manual_preview) {
+        return Err(invalid());
+    }
     let install_error = || {
         Error::new(
             "UPDATE_INSTALL",

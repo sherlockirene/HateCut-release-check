@@ -120,7 +120,7 @@ fn check_activity(dir: &Path) -> Result<()> {
 }
 
 fn home() -> Result<PathBuf> {
-    if cfg!(hatecut_release_check) {
+    if cfg!(any(hatecut_release_check, hatecut_manual_preview)) {
         return Err(Error::new(
             "STORAGE_PREVIEW_DISABLED",
             "预览验收不访问本机存储。",

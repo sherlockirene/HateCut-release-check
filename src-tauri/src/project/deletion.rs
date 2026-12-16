@@ -106,6 +106,8 @@ fn checked(input: &Path) -> Result<PathBuf> {
         return Err(unsafe_path());
     }
     let path = local_path(input)?;
+    #[cfg(hatecut_manual_preview)]
+    crate::manual_preview::project(&path)?;
     storage::check(&path)?;
     Stamp::ordinary(&path)?;
     for sidecar in sidecars(&path) {

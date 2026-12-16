@@ -1,6 +1,6 @@
-> **ISOLATED RELEASE CHECK ONLY.** This repository and its releases are not the HateCut product. See [verification scope](scripts/release-check/README.md).
-
 # HateCut
+
+> **ISOLATED RELEASE CHECK ONLY.** This repository and its releases are not the HateCut product. See [verification scope](scripts/release-check/README.md).
 
 **爱播客，恨剪辑。**
 
