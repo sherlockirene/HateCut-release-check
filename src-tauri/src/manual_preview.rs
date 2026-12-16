@@ -1,6 +1,6 @@
 //! Isolation for the disposable Finder-launchable distribution. Never used by stable or automated A/B builds.
 use crate::live::{Error, Result};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 pub(crate) const ID: &str = "com.hatecut.manualpreview";
 
@@ -22,7 +22,11 @@ pub(crate) fn root() -> Result<PathBuf> {
 
 pub(crate) fn project(path: &Path) -> Result<()> {
     let root = root()?;
-    if !path.starts_with(&root) || path == root {
+    if !path.is_absolute()
+        || !path.starts_with(&root)
+        || path == root
+        || path.components().any(|part| part == Component::ParentDir)
+    {
         return Err(unavailable());
     }
     crate::storage::check(path)?;

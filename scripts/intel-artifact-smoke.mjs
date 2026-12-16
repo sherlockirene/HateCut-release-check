@@ -65,6 +65,7 @@ try {
       timeout: 20000, encoding: "utf8",
     }).stdout).error?.code;
     assert.equal(cliError("--project", join(projectHome, "separate.podedit"), "project", "create"), "PREVIEW_ISOLATED");
+    assert.equal(cliError("--project", safeProjects + "/../../../../traversal.podedit", "project", "create"), "PREVIEW_ISOLATED");
     assert.equal(cliError("agent", "status"), "PREVIEW_AGENT_DISABLED");
   }
   const run = (...args) => command("--project", join(safeProjects, "fixture.podedit"), ...args);
